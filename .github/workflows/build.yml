@@ -1,4 +1,4 @@
-name: Preonic Linux no-input pairing test build
+name: Preonic Linux no-deep-sleep test build
 
 on:
   push:
@@ -24,6 +24,6 @@ jobs:
       - name: Publish Preonic build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: preonic-linux-no-input-test
+          name: preonic-linux-no-deep-sleep-test
           path: output/Keyboardio/Preonic/default.zip
           if-no-files-found: error

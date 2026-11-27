@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Diagnostic Preonic build: disable automatic inactivity deep sleep only.
+"""Preonic workaround: disable the inactivity deep-sleep path that can fail to wake.
 
-Keep BLE reconnect (#1540), USB/BLE switching, battery voltage cutoff,
-bond persistence, and all other behavior unchanged. NOT for long-term use:
-battery consumption will be higher while this test patch is active.
+Keep LED idle handling, USB/BLE switching, and the battery voltage cutoff.
+The CPU stays awake while idle, so battery consumption will be higher until
+the deep-sleep wake path is repaired and verified on hardware.
 """
 from pathlib import Path
 
@@ -18,12 +18,23 @@ before = (
     "    }\n"
 )
 after = (
+    "#if 0  // WORKAROUND: disable inactivity deep sleep until wake is reliable\n"
+    + before
+    + "#endif  // WORKAROUND: restore only after hardware wake verification\n"
+)
+legacy_after = (
     "#if 0  // DIAGNOSTIC: disable automatic deep sleep only (increased battery drain)\n"
     + before
     + "#endif  // DIAGNOSTIC: restore this block after isolation test\n"
 )
-matches = source.count(before)
-if matches != 1:
-    raise SystemExit(f"Preonic deep-sleep call site changed: expected one match, found {matches}")
-target.write_text(source.replace(before, after, 1), encoding="utf-8")
-print("Diagnostic: automatic inactivity deep sleep disabled; battery cutoff unchanged")
+if source.count(after) == 1:
+    print("Preonic inactivity deep sleep already disabled; battery cutoff unchanged")
+elif source.count(legacy_after) == 1:
+    target.write_text(source.replace(legacy_after, after, 1), encoding="utf-8")
+    print("Updated Preonic deep-sleep workaround; battery cutoff unchanged")
+else:
+    matches = source.count(before)
+    if matches != 1:
+        raise SystemExit(f"Preonic deep-sleep call site changed: expected one match, found {matches}")
+    target.write_text(source.replace(before, after, 1), encoding="utf-8")
+    print("Preonic inactivity deep sleep disabled; battery cutoff unchanged")

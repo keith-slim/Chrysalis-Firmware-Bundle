@@ -26,6 +26,11 @@ While all sketches try to follow the original firmware each particular keyboard
 came with, they have additional - non-intrusive - plugins enabled, whenever
 circumstances permit.
 
+Preonic builds currently disable the 10-second inactivity deep-sleep path
+because some devices do not wake from it. LED idle handling and low-voltage
+protection remain enabled. Battery life may be shorter until the wake path is
+repaired and verified on hardware.
+
 To get a list of plugins used by each firmware, run the
 `tools/collect-build-info` script, which will create a file called
 `output/build-info.yml`, which in turn will contain the plugin list per

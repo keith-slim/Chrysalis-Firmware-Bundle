@@ -52,11 +52,11 @@ git -C lib/Kaleidoscope diff --exit-code -- src/kaleidoscope/driver/ble/Bluefrui
 git -C lib/Kaleidoscope diff --check -- src/kaleidoscope/driver/ble/Bluefruit.cpp
 echo "Verified: upstream PR #1540 only; USB switch and bond safety preserved"
 
-# Check diagnostic scope: the one inactivity sleep call is compiled out.
+# Check workaround scope: the one inactivity sleep call is compiled out.
 # Leave battery voltage shutdown and its protections enabled.
 preonic_header="lib/Kaleidoscope/plugins/Kaleidoscope-Hardware-Keyboardio-Preonic/src/kaleidoscope/device/keyboardio/Preonic.h"
-grep -Fq '#if 0  // DIAGNOSTIC: disable automatic deep sleep only' "$preonic_header"
-grep -Fq '#endif  // DIAGNOSTIC: restore this block after isolation test' "$preonic_header"
+grep -Fq '#if 0  // WORKAROUND: disable inactivity deep sleep until wake is reliable' "$preonic_header"
+grep -Fq '#endif  // WORKAROUND: restore only after hardware wake verification' "$preonic_header"
 grep -Fq '    if (shouldEnterDeepSleep()) {' "$preonic_header"
 grep -Fq 'if (isBatteryBelowShutdownThreshold(voltage_mv))' "$preonic_header"
 git -C lib/Kaleidoscope diff --check -- plugins/Kaleidoscope-Hardware-Keyboardio-Preonic/src/kaleidoscope/device/keyboardio/Preonic.h

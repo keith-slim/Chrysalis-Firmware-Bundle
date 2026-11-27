@@ -40,6 +40,14 @@ message:
 
 ${BOARDS}: %: %@build
 
+# The Preonic wake path can fail to return from inactivity deep sleep.
+# Apply the workaround for regular Preonic builds as well as CI test builds.
+Keyboardio/Preonic@build: preonic-sleep-safety
+
+.PHONY: preonic-sleep-safety
+preonic-sleep-safety:
+	python3 tools/patch-preonic-no-deep-sleep.py
+
 %@build: BUILDDIR := $(shell mktemp -d)
 %@build:
 	echo "* Building $* into ${BUILDDIR}" 
